@@ -1,85 +1,61 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>تقييمنا على Google</title>
-  <meta name="robots" content="noindex">
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #f6f8fb;
-      color: #1f2937;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 24px;
-      text-align: center;
-    }
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 32px 24px;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    }
-    h1 { font-size: 22px; margin: 0 0 10px; }
-    p { margin: 0 0 18px; color: #4b5563; line-height: 1.7; }
-    .btn {
-      display: inline-block;
-      background: #1a73e8;
-      color: #fff;
-      text-decoration: none;
-      padding: 14px 22px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-    .btn:active { opacity: .9; }
-    .note { margin-top: 16px; font-size: 13px; color: #6b7280; }
+    body{font-family:Tahoma,Arial,sans-serif;background:#f6f8fb;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:#fff;max-width:430px;width:100%;padding:28px 22px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);text-align:center}
+    h1{margin:0 0 10px;font-size:22px;color:#1f2937}
+    p{margin:0 0 14px;color:#4b5563;line-height:1.7}
+    .btn{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:10px;text-decoration:none;font-weight:700}
+    .primary{background:#1a73e8;color:#fff}
+    .secondary{background:#e8f0fe;color:#174ea6}
+    .small{font-size:13px;color:#6b7280;margin-top:10px}
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>يسعدنا تقييمك ⭐</h1>
-    <p>جارٍ تحويلك إلى صفحة التقييم في تطبيق Google Maps...</p>
-    <a id="manualLink" class="btn" href="#">اضغط هنا للتقييم</a>
-    <p class="note">إذا لم يفتح التطبيق تلقائياً، اضغط الزر بالأعلى.</p>
+    <h1>قيّمنا على Google Maps ⭐</h1>
+    <p>لفتح التقييم داخل تطبيق Google Maps اضغط الزر أدناه.</p>
+    <a id="openApp" class="btn primary" href="#">فتح التقييم في تطبيق Google Maps</a>
+    <a id="openWeb" class="btn secondary" href="#">فتح في المتصفح (بديل)</a>
+    <p class="small">إذا لم يفتح التطبيق، جرّب زر المتصفح. يجب تسجيل الدخول بحساب Google للتقييم.</p>
   </div>
-
   <script>
     (function () {
       var placeId = "ChIJaUZOjB39ST4RnjcU_EgRyD4";
-      var reviewUrl = "https://search.google.com/local/writereview?placeid=" + placeId;
-      var ua = navigator.userAgent || navigator.vendor || window.opera;
+      var web = "https://search.google.com/local/writereview?placeid=" + placeId;
+      var ua = navigator.userAgent || "";
       var isAndroid = /Android/i.test(ua);
       var isIOS = /iPhone|iPad|iPod/i.test(ua);
 
-      // زر يدوي كحل احتياطي
-      var manual = document.getElementById("manualLink");
+      // Android: intent يطلب فتح تطبيق الخرائط مباشرة (عند النقر)
+      var androidIntent = "intent://search.google.com/local/writereview?placeid=" + placeId +
+        "#Intent;scheme=https;package=com.google.android.apps.maps;" +
+        "S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+
+      // iOS: رابط تطبيق Google Maps + مسار بحث/مكان ثم كتابة مراجعة عبر الويب كاحتياط
+      var iosGmaps = "comgooglemaps://?q=place_id:" + placeId;
+      var iosGmapsWeb = "comgooglemapsurl://maps.google.com/?q=place_id:" + placeId;
+
+      var openApp = document.getElementById("openApp");
+      var openWeb = document.getElementById("openWeb");
+      openWeb.href = web;
 
       if (isAndroid) {
-        // يفتح رابط التقييم مباشرة داخل تطبيق Google Maps على أندرويد
-        var intentUrl =
-          "intent://search.google.com/local/writereview?placeid=" + placeId +
-          "#Intent;scheme=https;package=com.google.android.apps.maps;" +
-          "S.browser_fallback_url=" + encodeURIComponent(reviewUrl) + ";end";
-        manual.href = intentUrl;
-        window.location.replace(intentUrl);
+        openApp.href = androidIntent;
       } else if (isIOS) {
-        // يحاول فتحه في تطبيق Google Maps على آيفون/آيباد ثم يعود للرابط كبديل
-        var iosAppUrl = "comgooglemapsurl://search.google.com/local/writereview?placeid=" + placeId;
-        manual.href = reviewUrl;
-        window.location.href = iosAppUrl;
-        setTimeout(function () {
-          window.location.href = reviewUrl;
-        }, 1200);
+        openApp.href = iosGmapsWeb;
+        openApp.addEventListener("click", function (e) {
+          e.preventDefault();
+          window.location.href = iosGmapsWeb;
+          setTimeout(function(){ window.location.href = iosGmaps; }, 700);
+          setTimeout(function(){ window.location.href = web; }, 1600);
+        });
       } else {
-        manual.href = reviewUrl;
-        window.location.replace(reviewUrl);
+        openApp.href = web;
       }
     })();
   </script>
