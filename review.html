@@ -7,33 +7,27 @@
 body{font-family:Tahoma,Arial,sans-serif;background:#f6f8fb;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .card{background:#fff;max-width:430px;width:100%;padding:28px 22px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);text-align:center}
 .btn{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:10px;text-decoration:none;font-weight:700}
-.primary{background:#1a73e8;color:#fff}.secondary{background:#e8f0fe;color:#174ea6}.small{font-size:13px;color:#6b7280}
+.primary{background:#1a73e8;color:#fff}.small{font-size:13px;color:#6b7280} p{color:#4b5563;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>قيّمنا على Google Maps ⭐</h1>
-  <p>اضغط الزر لفتح المكان في تطبيق Google Maps ثم اكتب تقييمك.</p>
-  <a id="openApp" class="btn primary" href="#">فتح في تطبيق Google Maps</a>
-  <a id="writeReview" class="btn secondary" href="#">فتح صفحة كتابة التقييم</a>
-  <p class="small">إذا فتحتها من كاميرا الجوال ولم يفتح التطبيق: افتح الرابط بمتصفح Chrome/Safari ثم اضغط الزر.</p>
+  <h1>قيّمنا على Google ⭐</h1>
+  <p>اضغط الزر لفتح صفحة كتابة التقييم مباشرة.</p>
+  <a id="go" class="btn primary" href="#">فتح صفحة التقييم الآن</a>
+  <p class="small">على iPhone إذا ظهرت صفحة ويب: اضغط فتح في Google Maps/التطبيق إن ظهر.</p>
 </div>
 <script>
 (function(){
   var placeId="ChIJaUZOjB39ST4RnjcU_EgRyD4";
-  var name=encodeURIComponent("مساج بوابة الاسترخاء الفيصلية");
-  var mapsWeb="https://www.google.com/maps/search/?api=1&query="+name+"&query_place_id="+placeId;
   var reviewWeb="https://search.google.com/local/writereview?placeid="+placeId;
   var ua=navigator.userAgent||"";
   var isAndroid=/Android/i.test(ua);
-  var isIOS=/iPhone|iPad|iPod/i.test(ua);
-  var androidIntent="intent://www.google.com/maps/search/?api=1&query="+name+"&query_place_id="+placeId+"#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url="+encodeURIComponent(mapsWeb)+";end";
-  var ios="comgooglemapsurl://www.google.com/maps/search/?api=1&query="+name+"&query_place_id="+placeId;
-  var a=document.getElementById("openApp");
-  document.getElementById("writeReview").href=reviewWeb;
+  // Android: intent يفتح الرابط داخل تطبيق Google Maps
+  var androidIntent="intent://search.google.com/local/writereview?placeid="+placeId+"#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url="+encodeURIComponent(reviewWeb)+";end";
+  var a=document.getElementById("go");
   if(isAndroid){ a.href=androidIntent; a.onclick=function(e){e.preventDefault();location.href=androidIntent;}; }
-  else if(isIOS){ a.href=ios; a.onclick=function(e){e.preventDefault();location.href=ios; setTimeout(function(){location.href=mapsWeb;},1500);}; }
-  else { a.href=mapsWeb; }
+  else { a.href=reviewWeb; } // iOS/others: افتح رابط التقييم (أفضل محاولة مباشرة للمراجعة)
 })();
 </script>
 </body></html>
